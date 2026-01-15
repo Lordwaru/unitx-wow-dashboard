@@ -1,0 +1,30 @@
+services:
+  ac-web:
+    build: .
+    container_name: ac-web
+    restart: unless-stopped
+    ports:
+      - "888:80"
+      - "8443:443"
+    volumes:
+      - ./www/:/var/www/html
+    networks:
+      - ac-network
+    secrets:
+      - source: cert
+        target: /etc/ssl/certs/server.crt
+        mode: 0400
+      - source: cert-key
+        target: /etc/ssl/private/server.key
+        mode: 0400
+    environment:
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      TZ: ${TIMEZONE}
+secrets:
+  cert:
+    file: ${CERT_PATH}
+  cert-key:
+    file: ${CERT_KEY}
+networks:
+  ac-network:
